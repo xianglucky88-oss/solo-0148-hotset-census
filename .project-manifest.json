@@ -1,0 +1,134 @@
+{
+  "name": "Hotset Census",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "sketch",
+      "responsibility": "限空间收集候选、更新哈希计数矩阵与计算边界",
+      "paths": [
+        "hotsetcensus/candidates.py",
+        "hotsetcensus/counters.py",
+        "hotsetcensus/hashing.py",
+        "hotsetcensus/ingest.py",
+        "hotsetcensus/interval.py",
+        "hotsetcensus/merge.py",
+        "hotsetcensus/packet.py",
+        "hotsetcensus/shape.py"
+      ]
+    },
+    {
+      "id": "epochs",
+      "responsibility": "整理工作者分片并按完整纪元发布、留出和回放窗口",
+      "paths": [
+        "hotsetcensus/ledger.py",
+        "hotsetcensus/policy.py",
+        "hotsetcensus/publish.py",
+        "hotsetcensus/window.py",
+        "hotsetcensus/inbox.py",
+        "hotsetcensus/epoch.py"
+      ]
+    },
+    {
+      "id": "allocation",
+      "responsibility": "在所有者容量和全局传输预算内求放置",
+      "paths": [
+        "hotsetcensus/budgets.py",
+        "hotsetcensus/catalog.py",
+        "hotsetcensus/global_dp.py",
+        "hotsetcensus/offers.py",
+        "hotsetcensus/owner_dp.py",
+        "hotsetcensus/planning.py",
+        "hotsetcensus/proposal.py",
+        "hotsetcensus/selection.py"
+      ]
+    },
+    {
+      "id": "activation",
+      "responsibility": "绑定已激活布局、候选提议与迁移确认",
+      "paths": [
+        "hotsetcensus/accounting.py",
+        "hotsetcensus/residency.py",
+        "hotsetcensus/roster.py",
+        "hotsetcensus/transfer.py"
+      ]
+    },
+    {
+      "id": "evidence",
+      "responsibility": "检验估计区间和真实请求代价",
+      "paths": [
+        "hotsetcensus/__init__.py",
+        "hotsetcensus/exactness.py",
+        "hotsetcensus/traffic.py",
+        "hotsetcensus/replay.py",
+        "hotsetcensus/stability.py",
+        "hotsetcensus/uncertainty.py",
+        "hotsetcensus/verification.py"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "shifting",
+      "name": "热集换代、预算规划与回执激活",
+      "entry": "Collector / Roster",
+      "module_ids": [
+        "sketch",
+        "epochs",
+        "allocation",
+        "activation",
+        "evidence"
+      ],
+      "steps": [
+        "从 Collector / Roster 进入示例场景",
+        "在运行后对照结果与边界：乱序完整分片按 0、1 发布，选择与穷举一致，所有回执齐备后切换布局"
+      ],
+      "success": "乱序完整分片按 0、1 发布，选择与穷举一致，所有回执齐备后切换布局",
+      "failure": "分片未齐或搬运未确认时旧结果保持",
+      "verification": "python3 -B -m examples.shifting_rows"
+    },
+    {
+      "id": "bounds",
+      "name": "权重与碰撞下的估计区间",
+      "entry": "Collector / assess",
+      "module_ids": [
+        "sketch",
+        "epochs",
+        "evidence"
+      ],
+      "steps": [
+        "从 Collector / assess 进入示例场景",
+        "在运行后对照结果与边界：在 4,752 条加权请求上核对窗口计数边界"
+      ],
+      "success": "在 4,752 条加权请求上核对窗口计数边界",
+      "failure": "遗失候选仍有由计数上界得到的区间",
+      "verification": "python3 -B -m examples.sketch_boundaries bounds"
+    },
+    {
+      "id": "uncertainty",
+      "name": "哈希歧义和旧纪元重试",
+      "entry": "Collector / unresolved",
+      "module_ids": [
+        "sketch",
+        "epochs",
+        "allocation",
+        "evidence"
+      ],
+      "steps": [
+        "从 Collector / unresolved 进入示例场景",
+        "在运行后对照结果与边界：两行的规划收益分别落在 [0, 8] 和 [-2, 6]，过期纪元重试不改现有观测"
+      ],
+      "success": "两行的规划收益分别落在 [0, 8] 和 [-2, 6]，过期纪元重试不改现有观测",
+      "failure": "保留窗之外的请求不可重新灌入",
+      "verification": "python3 -B -m examples.sketch_boundaries uncertainty"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "限空间收集候选、更新哈希计数矩阵与计算边界",
+      "整理工作者分片并按完整纪元发布、留出和回放窗口",
+      "在所有者容量和全局传输预算内求放置",
+      "绑定已激活布局、候选提议与迁移确认",
+      "检验估计区间和真实请求代价"
+    ]
+  }
+}

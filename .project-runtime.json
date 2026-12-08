@@ -1,0 +1,24 @@
+{
+  "language": "Python 3.11.2",
+  "platform": "Linux",
+  "project_shape": "library",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q hotsetcensus examples",
+  "workflow_checks": [
+    {
+      "workflow_id": "shifting",
+      "command": "python3 -B -m examples.shifting_rows"
+    },
+    {
+      "workflow_id": "bounds",
+      "command": "python3 -B -m examples.sketch_boundaries bounds"
+    },
+    {
+      "workflow_id": "uncertainty",
+      "command": "python3 -B -m examples.sketch_boundaries uncertainty"
+    }
+  ]
+}
