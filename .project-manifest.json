@@ -53,6 +53,16 @@
       ]
     },
     {
+      "id": "training",
+      "responsibility": "工作端嵌入袋加权平均查表、上游梯度回传与共享行表整批更新",
+      "paths": [
+        "hotsetcensus/samples.py",
+        "hotsetcensus/table.py",
+        "hotsetcensus/replica.py",
+        "hotsetcensus/training.py"
+      ]
+    },
+    {
       "id": "evidence",
       "responsibility": "检验估计区间和真实请求代价",
       "paths": [
@@ -120,6 +130,26 @@
       "success": "两行的规划收益分别落在 [0, 8] 和 [-2, 6]，过期纪元重试不改现有观测",
       "failure": "保留窗之外的请求不可重新灌入",
       "verification": "python3 -B -m examples.sketch_boundaries uncertainty"
+    },
+    {
+      "id": "embedding-training",
+      "name": "嵌入袋训练、缓存换代与共享行表整批更新",
+      "entry": "Replica / SharedTable",
+      "module_ids": [
+        "sketch",
+        "epochs",
+        "allocation",
+        "activation",
+        "training",
+        "evidence"
+      ],
+      "steps": [
+        "从 Replica / SharedTable 进入示例场景",
+        "在运行后对照结果与边界：工作端拿到加权平均向量，整批更新与同版集中训练逐位一致，换代期间旧副本可查表，下一轮命中读到更新值"
+      ],
+      "success": "分布式整批更新与同一版行表上的集中训练逐位一致，下一轮缓存命中读到刚更新的值",
+      "failure": "布局切换打断本轮查表，或聚合顺序改变更新结果",
+      "verification": "python3 -B -m examples.embedding_training"
     }
   ],
   "complexity": {
@@ -128,6 +158,7 @@
       "整理工作者分片并按完整纪元发布、留出和回放窗口",
       "在所有者容量和全局传输预算内求放置",
       "绑定已激活布局、候选提议与迁移确认",
+      "工作端嵌入袋加权平均查表、上游梯度回传与共享行表整批更新",
       "检验估计区间和真实请求代价"
     ]
   }
