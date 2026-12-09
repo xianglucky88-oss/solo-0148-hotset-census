@@ -11,13 +11,6 @@ python3 -m compileall -q hotsetcensus examples
 python3 -B -m examples.shifting_rows
 ```
 
-也可构建容器。构建时会核对 Python 版本并编译源码，容器的默认命令会运行同一个示例。
-
-```sh
-docker build -t hotsetcensus .
-docker run --rm --network none hotsetcensus
-```
-
 | 场景 | 命令 | 核对结果 |
 | --- | --- | --- |
 | 热集换代、预算规划与回执激活 | `python3 -B -m examples.shifting_rows` | 乱序完整分片按 0、1 发布，选择与穷举一致，所有回执齐备后切换布局 |
