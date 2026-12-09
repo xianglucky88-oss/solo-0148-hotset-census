@@ -16,5 +16,6 @@ python3 -B -m examples.shifting_rows
 | 热集换代、预算规划与回执激活 | `python3 -B -m examples.shifting_rows` | 乱序完整分片按 0、1 发布，选择与穷举一致，所有回执齐备后切换布局 |
 | 权重与碰撞下的估计区间 | `python3 -B -m examples.sketch_boundaries bounds` | 在 4,752 条加权请求上核对窗口计数边界 |
 | 哈希歧义和旧纪元重试 | `python3 -B -m examples.sketch_boundaries uncertainty` | 两行的规划收益分别落在 [0, 8] 和 [-2, 6]，过期纪元重试不改现有观测 |
+| 热度加权负例抽样与所有者驻留梯度 | `python3 -B -m examples.sampled_training` | 重新分片后负例、平均交叉熵和梯度与集中训练一致，每条样本和每个所有者都收到对应梯度 |
 
 [生产模块和维护边界](PROJECT_SPEC.md)

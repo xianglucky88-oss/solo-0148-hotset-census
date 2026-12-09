@@ -53,6 +53,17 @@
       ]
     },
     {
+      "id": "training",
+      "responsibility": "按热度窗口抽取负例、内积打分并把梯度分发给行所有者",
+      "paths": [
+        "hotsetcensus/sampling.py",
+        "hotsetcensus/geometry.py",
+        "hotsetcensus/objective.py",
+        "hotsetcensus/storage.py",
+        "hotsetcensus/exchange.py"
+      ]
+    },
+    {
       "id": "evidence",
       "responsibility": "检验估计区间和真实请求代价",
       "paths": [
@@ -120,6 +131,24 @@
       "success": "两行的规划收益分别落在 [0, 8] 和 [-2, 6]，过期纪元重试不改现有观测",
       "failure": "保留窗之外的请求不可重新灌入",
       "verification": "python3 -B -m examples.sketch_boundaries uncertainty"
+    },
+    {
+      "id": "sampled",
+      "name": "热度加权负例抽样与所有者驻留梯度",
+      "entry": "Collector / train",
+      "module_ids": [
+        "sketch",
+        "epochs",
+        "training"
+      ],
+      "steps": [
+        "从 Collector / train 进入示例场景",
+        "按保守计数加一从非目标行抽负例，正负例都用内积打分，负例扣除期望抽中次数的对数",
+        "对照结果与边界：样本和行表重新分片后，负例、平均交叉熵和梯度与集中训练一致"
+      ],
+      "success": "重新分片后的负例、平均交叉熵和梯度与集中训练一致，每条样本和每个所有者都收到对应梯度",
+      "failure": "行向量不离开其所有者，目标行仍被当作负例或梯度落到错误所有者时拒绝运行",
+      "verification": "python3 -B -m examples.sampled_training"
     }
   ],
   "complexity": {
@@ -128,7 +157,8 @@
       "整理工作者分片并按完整纪元发布、留出和回放窗口",
       "在所有者容量和全局传输预算内求放置",
       "绑定已激活布局、候选提议与迁移确认",
-      "检验估计区间和真实请求代价"
+      "检验估计区间和真实请求代价",
+      "按热度窗口抽取负例、内积打分并把梯度分发给行所有者"
     ]
   }
 }
